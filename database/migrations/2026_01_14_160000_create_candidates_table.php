@@ -6,19 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('candidates', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('student_id')->constrained()->onDelete('cascade');
-            // NOTE: IN this place it is explaining that each candidate is linked to a student record maning every candidate MUST be a student first
+            $table->foreignId('student_id')
+                  ->constrained()
+                  ->onDelete('cascade');
 
-            $table->foreinId('position_id')->after('election_id')->constrained()->onDelete('cascade');
-            // Each candidate is contesting for a specific position in an election
+            $table->foreignId('position_id')
+                  ->constrained()
+                  ->onDelete('cascade');
+
+            // $table->foreignId('election_id')
+            //       ->constrained()
+            //       ->onDelete('cascade');
+
             $table->text('manifesto')->nullable();
             $table->string('photo')->nullable();
             $table->string('level');
@@ -27,16 +31,15 @@ return new class extends Migration
             $table->string('campus');
             $table->boolean('is_active')->default(true);
 
+            // Ensure a student can’t contest the same position in the same election twice
+            $table->unique(['student_id', 'position_id']);
+
+            // $table->unique(['student_id', 'position_id', 'election_id ']);
+
             $table->timestamps();
-            
-            // This prevent a student from contesting for the same position twice
-            $table->unique(['student_id', 'position']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('candidates');
