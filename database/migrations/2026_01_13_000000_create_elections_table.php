@@ -19,6 +19,8 @@ return new class extends Migration
 
             $table->dateTime('start_time'); //When the voting starts
             $table->dateTime('end_time'); // When the voting ends
+
+            $table->boolean('is_open')->default(false);
             
             // Can only be one of these values
             $table->enum('status', ['pending', 'ongoing', 'ended'])->default('pending');

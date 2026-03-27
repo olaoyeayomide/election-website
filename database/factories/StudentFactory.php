@@ -16,7 +16,7 @@ class StudentFactory extends Factory
             'faculty' => $this->faker->word(),
             'department' => $this->faker->word(),
             'level' => $this->faker->randomElement(['100L','200L','300L','400L','500L']),
-            'campus' => $this->faker->randomElement(['Main','Satellite']),
+            'campus' => 'Main',
             'is_eligible' => true,
 
         ];

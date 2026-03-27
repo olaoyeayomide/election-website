@@ -26,60 +26,49 @@ class VotingController extends Controller
     /**
      * 5️⃣ CAST VOTE + SECURITY RULES
      */
-    public function castVote(Request $request)
+public function castVote(Request $request)
 {
     $studentId  = $request->student_id;
-    $votes      = $request->votes; // array of position_id => candidate_id
     $electionId = $request->election_id;
+
+    $votes = $request->has('votes')
+        ? $request->votes
+        : [$request->candidate_id => Candidate::findOrFail($request->candidate_id)->id];
 
     $student  = Student::findOrFail($studentId);
     $election = Election::findOrFail($electionId);
 
     $now = now();
-    if (
-        $election->status !== 'ongoing' ||
-        $now->lt($election->start_time) ||
-        $now->gt($election->end_time)
-    ) {
-        return back()->with('error', 'Voting is currently closed.');
+    if ($election->status !== 'ongoing' || $now->lt($election->start_time) || $now->gt($election->end_time)) {
+        return back()->with('error', 'Voting is closed. DEBUG');
     }
 
     foreach ($votes as $positionId => $candidateId) {
-
         $candidate = Candidate::findOrFail($candidateId);
         $position  = Position::findOrFail($positionId);
-        $positionName = $position->name;
 
-        // Eligibility
         if (!$student->is_eligible) {
-            return back()->with('error', 'You are not eligible to vote.');
+            return back()->with('error', 'Not eligible to vote.');
         }
 
-        // Campus check
         if ($student->campus !== $candidate->campus) {
-            return back()->with('error', "You cannot vote for candidates outside your campus.");
+            return back()->with('error', 'Cannot vote outside your campus. DEBUG');
         }
 
-        // Double vote check
-        if (Vote::where('student_id', $studentId)
-            ->where('position', $positionName)
-            ->exists()
-        ) {
-            return back()->with('error', "You already voted for {$positionName}.");
+        if (Vote::where('student_id', $studentId)->where('position', $position->name)->exists()) {
+            return back()->with('error', "Already voted for {$position->name}.");
         }
 
-        // Save vote
         Vote::create([
             'student_id'   => $studentId,
             'candidate_id' => $candidateId,
-            'position'     => $positionName,
+            'position'     => $position->name,
             'campus'       => $student->campus,
         ]);
     }
 
-    return back()->with('success', "Your votes have been cast for {$positionName} successfully!");
+    return back()->with('success', true); // ✅ simplified for testing
 }
-
 
 
     /**

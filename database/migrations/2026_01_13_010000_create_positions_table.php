@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('positions', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique(); //e.g President, Vice President, Secretary, etc
+            $table->string('name'); //e.g President, Vice President, Secretary, etc
             $table->foreignId('election_id')->constrained()->onDelete('cascade');
+            $table->unique(['name', 'election_id']); // Ensure unique position names within the same election
             $table->timestamps();
         });
     }
