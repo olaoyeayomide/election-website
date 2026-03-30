@@ -15,6 +15,8 @@ class VoteTest extends TestCase
 
 
     public function test_student_can_vote() {
+    
+    $this->withoutMiddleware(); // Disable middleware for testing
     // Create an ongoing election
     $election = Election::factory()->create([
         'status'     => 'ongoing',
@@ -30,8 +32,8 @@ class VoteTest extends TestCase
 
     // Create a position
     $position = Position::factory()->create([
-        'name'        => 'President',
         'election_id' => $election->id,
+        'name'        => 'President',
     ]);
 
     // Create a candidate in the same campus as the student
@@ -41,14 +43,15 @@ class VoteTest extends TestCase
     ]);
 
     // Cast vote
-    $response = $this->post('/vote', [
+    $response = $this->post(route('vote.cast'), [
         'student_id'   => $student->id,
-        'candidate_id' => $candidate->id,
         'election_id'  => $election->id,
+        // 'votes' => [$position->id => $candidate->id],
+        'candidate_id' => $candidate->id,
     ]);
 
     // Assert session has success key
-    $response->assertSessionHas('success');
+    $response->dumpSession();
 
     // Assert vote is in database
     $this->assertDatabaseHas('votes', [

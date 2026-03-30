@@ -8,6 +8,7 @@ use App\Models\Candidate;
 use App\Models\Position;
 use App\Models\Student;
 use App\Models\Election;
+use Illuminate\Foundation\Auth\User;
 
 class VotingController extends Controller
 {
@@ -26,21 +27,24 @@ class VotingController extends Controller
     /**
      * 5️⃣ CAST VOTE + SECURITY RULES
      */
-public function castVote(Request $request)
+
+
+    public function castVote(Request $request)
 {
     $studentId  = $request->student_id;
     $electionId = $request->election_id;
 
-    $votes = $request->has('votes')
-        ? $request->votes
-        : [$request->candidate_id => Candidate::findOrFail($request->candidate_id)->id];
+    $candidate = Candidate::findOrFail($request->candidate_id);
+    $votes = [
+        $candidate->position_id => $candidate->id
+    ];
 
     $student  = Student::findOrFail($studentId);
     $election = Election::findOrFail($electionId);
 
     $now = now();
     if ($election->status !== 'ongoing' || $now->lt($election->start_time) || $now->gt($election->end_time)) {
-        return back()->with('error', 'Voting is closed. DEBUG');
+        return back()->with('error', 'Voting is closed.');
     }
 
     foreach ($votes as $positionId => $candidateId) {
@@ -52,7 +56,7 @@ public function castVote(Request $request)
         }
 
         if ($student->campus !== $candidate->campus) {
-            return back()->with('error', 'Cannot vote outside your campus. DEBUG');
+            return back()->with('error', 'Cannot vote outside your campus.');
         }
 
         if (Vote::where('student_id', $studentId)->where('position', $position->name)->exists()) {
@@ -67,8 +71,9 @@ public function castVote(Request $request)
         ]);
     }
 
-    return back()->with('success', true); // ✅ simplified for testing
+    return back()->with('success', true);
 }
+
 
 
     /**

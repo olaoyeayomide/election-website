@@ -1,8 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VotingController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -30,6 +31,32 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
+
+    Route::get('/admin/positions', [AdminController::class, 'positions']);
+    Route::post('/admin/positions', [AdminController::class, 'storePosition']);
+
+    Route::get('/admin/candidates', [AdminController::class, 'candidates']);
+    Route::post('/admin/candidates', [AdminController::class, 'storeCandidate']);
+
+    Route::get('/admin/results', [AdminController::class, 'results']);
+});
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin', [AdminController::class, 'index']);
+
+    Route::get('/admin/positions', [AdminController::class, 'positions']);
+    Route::post('/admin/positions', [AdminController::class, 'storePosition']);
+
+    Route::get('/admin/candidates', [AdminController::class, 'candidates']);
+    Route::post('/admin/candidates', [AdminController::class, 'storeCandidate']);
+
+    Route::get('/admin/results', [AdminController::class, 'results']);
 });
 
 require __DIR__.'/auth.php';
